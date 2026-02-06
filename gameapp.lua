@@ -20,7 +20,6 @@ local sdl = require 'sdl'
 local ig = require 'imgui'
 
 local gl = require 'gl'
-local glreport = require 'gl.report'
 local GLProgram = require 'gl.program'
 local GLArrayBuffer = require 'gl.arraybuffer'
 local GLGeometry = require 'gl.geometry'
@@ -607,7 +606,6 @@ function GameApp:update(...)
 
 	-- update GUI
 	GameApp.super.update(self, ...)
-	glreport'here'
 
 	-- draw menu over gui?
 	-- right now it's just the splash screen and the touch buttons
