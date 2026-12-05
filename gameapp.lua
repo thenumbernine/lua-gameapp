@@ -78,17 +78,16 @@ end
 
 local GameApp = require 'imgui.appwithorbit'()
 
--- titlebar and menu title 
+-- titlebar and menu title
 GameApp.title = 'GameApp'
 
 -- menu "about"
 GameApp.url = 'https://github.com/thenumbernine/lua-gameapp'
 
 -- override in GLApp
-GameApp.sdlInitFlags = bit.bor(
-	GameApp.sdlInitFlags,	-- default is just SDL_INIT_VIDEO
-	sdl.SDL_INIT_JOYSTICK
-)
+GameApp.sdlInitFlags =
+	GameApp.sdlInitFlags	-- default is just SDL_INIT_VIDEO
+	| sdl.SDL_INIT_JOYSTICK
 
 GameApp.RNG = RNG
 
@@ -127,11 +126,9 @@ function GameApp:initGL(...)
 	-- TODO how to make it so player keys choose menus, not just space bar/
 	-- or meh?
 	local igio = ig.igGetIO()
-	igio[0].ConfigFlags = bit.bor(
-		igio[0].ConfigFlags,
-		ig.ImGuiConfigFlags_NavEnableKeyboard,
-		ig.ImGuiConfigFlags_NavEnableGamepad
-	)
+	igio[0].ConfigFlags = igio[0].ConfigFlags
+		| ig.ImGuiConfigFlags_NavEnableKeyboard
+		| ig.ImGuiConfigFlags_NavEnableGamepad
 	igio[0].FontGlobalScale = self.fontScale
 
 	if self.fontPath then
@@ -244,7 +241,7 @@ void main() {
 		},
 	}
 
-	-- audio 
+	-- audio
 
 	self.audioBuffers = {}
 	if self.useAudio then
@@ -295,7 +292,7 @@ void main() {
 	self.mainMenu = self.Menu.Main(self)
 	self.playingMenu = self.Menu.Playing(self)
 	self.menu = self.splashMenu
-	
+
 
 	-- SandAttack used :reset()
 	-- Zelda4D used .game = Game()
@@ -322,7 +319,7 @@ function GameApp:resetGame()
 	self.players = range(self.playcfg.numPlayers):mapi(function(i)
 		return self.Player{index=i, app=self}
 	end)
-	
+
 	-- TODO put this in parent class
 	self.rng = self.RNG(self.playcfg.randseed)
 end
@@ -381,8 +378,8 @@ function GameApp:getEventName(sdlEventID, a,b,c)
 		local s = table()
 		local ds = 'udlr'
 		for i=1,4 do
-			if 0 ~= bit.band(d,bit.lshift(1,i-1)) then
-				s:insert(ds:sub(i,i))
+			if 0 ~= d & (1 << (i - 1)) then
+				s:insert(ds:sub(i, i))
 			end
 		end
 		return s:concat()
@@ -499,7 +496,7 @@ function GameApp:processButtonEvent(press, ...)
 						end
 					end
 				end
-				if match 
+				if match
 				and self.players	-- not created until resetGame
 				then
 					local player = self.players[playerIndex]
@@ -519,7 +516,7 @@ end
 function GameApp:event(e, ...)
 	-- handle UI
 	GameApp.super.event(self, e, ...)
-	
+
 	-- if ui handling then return
 	-- TODO this might cancel events when menu.playing is open
 	local canHandleKeyboard = not ig.igGetIO()[0].WantCaptureKeyboard
@@ -535,14 +532,14 @@ function GameApp:event(e, ...)
 			-- TODO make sure all hat value bits are cleared
 			-- or keep track of press/release
 			for i=0,3 do
-				local dirbit = bit.lshift(1,i)
-				local press = bit.band(dirbit, e[0].jhat.value) ~= 0
+				local dirbit = 1 << i
+				local press = dirbit & e[0].jhat.value ~= 0
 				self:processButtonEvent(press, sdl.SDL_EVENT_JOYSTICK_HAT_MOTION, e[0].jhat.which, e[0].jhat.hat, dirbit)
 			end
 			--[[
 			if e[0].jhat.value == sdl.SDL_HAT_CENTERED then
 				for i=0,3 do
-					local dirbit = bit.lshift(1,i)
+					local dirbit = 1 << i
 					self:processButtonEvent(false, sdl.SDL_EVENT_JOYSTICK_HAT_MOTION, e[0].jhat.which, e[0].jhat.hat, dirbit)
 				end
 			end
@@ -601,7 +598,7 @@ function GameApp:update(...)
 
 	gl.glClearColor(.5, .5, .5, 1)
 	gl.glClear(gl.GL_COLOR_BUFFER_BIT)
-	
+
 	self:updateGame()
 
 	-- update GUI
@@ -625,7 +622,7 @@ print('fps', self.fps)
 		end
 	end
 end
-		
+
 -- TODO update game
 -- or maybe make this another object?
 function GameApp:updateGame()

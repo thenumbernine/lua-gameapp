@@ -19,12 +19,12 @@ estheight = nil
 	ig.igSetNextWindowSize(viewport.WorkSize, 0)
 	ig.igSetNextWindowBgAlpha(.3)
 	ig.igPushStyleVar_Float(ig.ImGuiStyleVar_WindowRounding, 0)
-	ig.igBegin(name, nil, bit.bor(
-		ig.ImGuiWindowFlags_NoMove,
-		ig.ImGuiWindowFlags_NoResize,
-		ig.ImGuiWindowFlags_NoCollapse,
+	ig.igBegin(name, nil,
+		ig.ImGuiWindowFlags_NoMove |
+		ig.ImGuiWindowFlags_NoResize |
+		ig.ImGuiWindowFlags_NoCollapse |
 		ig.ImGuiWindowFlags_NoDecoration
-	))
+	)
 	self.viewCenterX = viewport.WorkSize.x * .5
 	local viewheight = viewport.WorkSize.y * .5
 

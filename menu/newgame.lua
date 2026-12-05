@@ -28,10 +28,10 @@ function NewGameMenu:init(app, multiplayer)
 	-- the newgame menu is init'd upon clicking 'single player' or 'multi player' in the main menu
 	-- every time
 	-- so re-randomize the game seed here
-	app.cfg.randseed = ffi.cast('randSeed_t', bit.bxor(
-		ffi.cast('randSeed_t', bit.bxor(os.time(), 0xdeadbeef)),
-		bit.lshift(ffi.cast('randSeed_t', bit.bxor(os.time(), 0xdeadbeef)), 32)
-	))
+	app.cfg.randseed = ffi.cast('randSeed_t',
+		ffi.cast('randSeed_t', os.time() ~ 0xdeadbeef)
+		~ (ffi.cast('randSeed_t', os.time() ~ 0xdeadbeef) << 32)
+	)
 end
 
 -- if we're editing keys then show keys
